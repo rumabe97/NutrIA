@@ -46,7 +46,7 @@
     "@vitest/coverage-istanbul": "^5.1.2",
     "eslint": "^9.39.2",
     "eslint-configuration": "workspace:*",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript-configuration": "workspace:*",
     "vitest": "^5.1.2"
   },

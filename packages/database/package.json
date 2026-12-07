@@ -49,7 +49,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.2",
     "eslint-configuration": "workspace:*",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript-configuration": "workspace:*",
     "vitest": "^5.1.2"
