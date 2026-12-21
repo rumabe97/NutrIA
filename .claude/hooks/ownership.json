@@ -61,5 +61,9 @@
       "docs/reference/marketing/"
     ],
     "except": []
+  },
+  "quality-reviewer": {
+    "owns": [],
+    "except": []
   }
 }

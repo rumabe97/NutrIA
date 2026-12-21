@@ -42,6 +42,7 @@ Skills under `.claude/skills/` wrap the sequences that were otherwise retyped ev
 | `/local-probe` | A production build of `apps/web` against the local API — mail off, no model call, never the production database — opened in a real Chrome at 320, 390 and 1280 px, light and dark, with a throwaway account for the signed-in screens. **Run it after changing a screen, before shipping it.** |
 | `/team` | **Feature work runs as the agent team, every time**: `backend`, `frontend`, `tests`, `seo`, `accessibility`, `invariant-reviewer`, `migration-reviewer`, `plan-evaluator`, `legal` and `architect` (`.claude/agents/`) — only the ones a change calls for, each on the cheapest model its task allows, in parallel, each in its own worktree, messaging each other by name. Who owns which directory, which resources have one owner, and what the lead checks before merging an agent's branch are in [`docs/reference/agent-team.md`](./docs/reference/agent-team.md). |
 | `apple-web-design` | The owner's design skill, installed on their machine rather than here. **Every change to what somebody sees is reviewed with it and its P0/P1 findings fixed in the same change** — the rule, and what to do without the skill, is in [`apps/web/AGENTS.md` § Design review](./apps/web/AGENTS.md#design-review--every-change-to-what-somebody-sees). |
+| `quality-reviewer` (agent) | **Scores every change before the owner sees it** — official conventions, clean code ([`docs/reference/clean-code.md`](./docs/reference/clean-code.md)), tests, responsive integrity at every width, design fidelity, accessibility, performance — out of 10, with evidence. The bar is 8 on every dimension and no P0 |
 | `/ship` | Gate (the four commands above **plus `check:leaks`, which CI cannot run**) → commit → pull request → CI → merge → wait until production serves the commit. Owner-invoked only: typing it is the go-ahead to merge. |
 
 > **After editing `packages/core` or `packages/database`, run `pnpm --filter core build`**
@@ -617,7 +618,7 @@ Product-domain homonyms recorded for this workspace:
 - **Co-located reference docs are allowed**: a reference doc that documents a specific code/data location (a package-scoped playbook like `apps/web/SEO.md`, fixture provenance next to the fixtures) may live beside that location instead of in `docs/reference/`, provided it follows the reference rules (purpose header, confirmed/hypothesis labels) and is linked from `docs/reference/` or the nearest `AGENTS.md`. Locality beats centralization when the doc rots the moment the adjacent code moves.
 - **Plans live in the repo**: the workspace's master plan is `docs/ROADMAP.md` + project folders (committed) or `docs/local/` (private) — never only in a file outside the repo tree, where agents can't discover it and the leak gate can't see it.
 - The docs app renders `docs/**` at `/workspace` **in dev only** (see `apps/docs`), with a sidebar grouping projects; production builds exclude it. Author docs as plain markdown — the app is a read-only viewer; the `docs/` tree is fully functional without it (if `apps/docs` was pruned from this workspace, skip the viewer). Phase checkboxes in plans render there as visual progress.
-- `CLAUDE.md` files are navigation hubs only: link to the adjacent `AGENTS.md`, never add implementation details.
+- `CLAUDE.md` files are navigation hubs only: the first line imports the adjacent `AGENTS.md` (`@AGENTS.md` — without the import Claude Code does not load it at session start), then links; never add implementation details.
 
 ### Projects — PRD → plan → execute
 
@@ -646,8 +647,9 @@ on a wait. Amended 2026-09-23: the orchestrator is Opus 5.5 and chooses each age
 too, not only its model; older models are allowed when they are the better fit. Amended again
 the same day: **no agent or phase runs on `fable`** — it spends usage credits that run out
 mid-phase — so `opus` is the ceiling and the table below has no `fable` in it. Amended
-2026-09-25: `fable` returns only as the **advisor** an agent consults when stuck, capped at two
-consultations a task (`docs/reference/agent-team.md` § Models). The exception
+2026-12-21: the advisor that `fable` had returned as on 2026-09-25 is gone — Claude Code
+deprecates it and switches it off from January 2027; a stuck agent reports, and the lead
+climbs effort or model (`docs/reference/agent-team.md` § Models). The exception
 below is a floor under both profiles.
 
 Chosen because this workspace is large and much of what remains is well-specified
@@ -662,6 +664,31 @@ failure, not a bug. Record that deviation in the plan phase as usual. `/plan-pro
 | `routed` | opus 5.5 at `high` (the lead); opus at `high` for the two reviewers | the cheapest model **and effort** the task's specification allows: sonnet from a complete contract, opus when a decision is still open | haiku, or a script | a script |
 
 Guidance: small or high-stakes workspaces tend toward `quality-max`; larger ones with many well-specified mechanical phases tend toward `tiered`. The built-in rows are conventions, not laws — some workspaces invert them (plan on sonnet, implement on opus); custom profiles are fine, define them as rows in this table. Tasks and exploratory rounds get a single routing decision (one model for the session), not per-phase routing.
+
+### Running unattended — loops, goals and schedules
+
+Claude Code can keep working without a person at the keyboard. Before any such run, five
+questions have a written answer — in the prompt, not in somebody's head:
+
+1. **What does done look like?** A condition a check can read: "the gate is green and the
+   pull request's required checks pass", never "until it is good".
+2. **Can it check itself?** The condition names the command that proves it.
+3. **What may it touch?** One branch, the files of one phase. Never `main`, production, a
+   host's settings, or anything sent to a person.
+4. **What stops it?** A cap, always: turns, iterations, or time. A run with no cap is not
+   started.
+5. **Who signs off?** The owner. An unattended run ends at a pull request, never at a merge.
+
+| Tool | Use it for | Bound it with |
+| --- | --- | --- |
+| A background script (`wait-for-ci.sh`, `wait-for-deploy.sh`) | Waiting for something a machine can report. **The first choice**: it spends no turns | its own attempt limit |
+| `/goal <condition>` | One long task with a verifiable end, in this session | the condition itself plus "or stop after N turns"; its evaluator is billed on top |
+| `/loop [interval] [prompt]` | Re-checking something that changes on its own while the session stays open — a pull request's checks, a long build. Bare `/loop` runs [`.claude/loop.md`](./.claude/loop.md): tend the open pull request, never merge | an iteration cap in the prompt; every run is another turn of the same conversation, so never left on in a long one |
+| `/schedule` (cloud) | Something that must happen with the machine off — a weekly dependency pass, a nightly audit. It lives in the owner's account, not in the repository, and pushes only to `claude/` branches | the account's own limits; `main` reachable only through a pull request |
+| A workflow ("use a workflow") | Many agents on work that splits cleanly — a review across dimensions, a mechanical change across packages. Saved ones live in `.claude/workflows/` | the owner asked for that scale, in so many words; the lead says what it will roughly cost first |
+
+None of them lifts a rule of this file: guard rails, the gate, one heavy job at a time, and
+the owner's acts staying the owner's hold in every mode.
 
 <!-- BEGIN:turborepo-agent-rules -->
 
