@@ -56,6 +56,16 @@ updates:
       # (#221). Lift this when @better-auth/passkey moves to simplewebauthn 14.
       - dependency-name: '@simplewebauthn/server'
         update-types: ['version-update:semver-major']
+      # postgres.js 4 is ESM-only. `packages/database` and `packages/core` emit CommonJS
+      # (decision 0002) and the function runtime refuses `require()` of an ES module, so 4
+      # cannot load there. Lift this only with a decision that supersedes 0002 and moves
+      # both packages to ESM — docs/reference/architecture/0014 § 1.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
+      # TypeScript 7 has no classic compiler API, and typescript-eslint, ts-jest and
+      # `nest build` each need it. Lift this when all three have shipped support — 0014 § 2.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: deps
 
