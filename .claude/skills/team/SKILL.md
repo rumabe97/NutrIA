@@ -49,6 +49,7 @@ on what.
 | Web only, signed-in screens | `frontend`, `accessibility` |
 | Web only, a public page | `frontend`, `seo`, `accessibility` |
 | A feature, end to end | whichever of the above its parts call for — not all eight by reflex |
+| **Any change at all, once it is merged back** | **`quality-reviewer`, always** — it scores the whole change out of 10; below 8 on any dimension, or a P0, holds the pull request |
 | A review, nothing to build | the reviewer alone |
 
 **Model and effort are both yours to choose, per task, at spawn.**
@@ -66,10 +67,9 @@ on what.
 
 **No agent runs on `fable`** (owner, 2026-09-23): it spends usage credits that run out
 mid-phase — one did during project 004's first phase. `opus` is the ceiling for every spawn;
-where a task once called for `fable`, it runs on `opus` at `high`. **One exception, since
-2026-09-25: the advisor.** `advisorModel: fable` is set for the project, and an agent may
-consult it only on evidence it is stuck, at most twice per task — the rule is in
-`docs/reference/agent-team.md` § Models; record each consultation in the phase's LOG.
+where a task once called for `fable`, it runs on `opus` at `high`. An agent that is
+stuck reports it with the evidence and you climb effort, then model
+(`docs/reference/agent-team.md` § Models).
 
 Prices per million tokens, input/output: `haiku` (Haiku 4.5) $1/$5 · `sonnet` (Sonnet 5)
 $2/$10 · `opus` (Opus 5.5) $4/$20. Effort multiplies what a
@@ -185,7 +185,8 @@ sh .claude/skills/team/scripts/merge-back.sh <agent> <slug>
 
 A refusal is a conversation with that agent, never a `--force`. Then tell `tests` the
 merged commit for its full run, and `seo`, `accessibility` and `invariant-reviewer` to
-verify on it. Findings go to the owners; fixes come back the same way. **A P0 from anybody
+verify on it. **Last, `quality-reviewer` scores the merged change** — after the others, so
+it scores what will ship; its scorecard goes into the pull request as it is. Findings go to the owners; fixes come back the same way. **A P0 from anybody
 holds the merge.**
 
 ## 7. Finish as the lead

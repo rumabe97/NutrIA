@@ -56,6 +56,7 @@ another server's editing tool goes round it, which is why the merge check is the
 | `invariant-reviewer` | nothing — reads the diff and reports | |
 | `migration-reviewer` | nothing — reads every migration before it can reach production, and reports | |
 | `plan-evaluator` | nothing — measures plans on the real library, before and after, and reports numbers | |
+| `quality-reviewer` | nothing — scores the whole change (official conventions, clean code, tests, responsive integrity, design fidelity, accessibility, performance) out of 10 and reports | |
 | `legal` | `docs/legal/` — the analysis, the legal texts as drafts, the DPIA, the go-live checklist; everything else it reports to its owner | the dictionaries, the code: `frontend` and `backend` put its texts in place |
 | `architect` | `docs/reference/architecture/` — one report per proposal: verdict, premises checked against the code, risks, requirements, cost and a phased plan | code, configuration, plans, decisions: it reports, the owner decides, the lead records |
 | the lead | everything else: `docs/`, root configuration, `.claude/`, the lockfile | an agent's directory while that agent is working |
@@ -191,21 +192,13 @@ in CI. The lead picks the level by `subagent_type` and always spawns under the p
   for a behaviour the current one lacks, through a definition's full-id `model:`.
 - **No agent runs on `fable`** (owner, 2026-09-23): it spends usage credits that run out —
   one did in the middle of project 004's first phase. `opus` is the ceiling.
-- **The advisor is the one exception to "no fable"** (owner, 2026-09-25). The project sets
-  `advisorModel: fable` in `.claude/settings.json`, and every agent inherits it; a single
-  consultation costs a fraction of a run on `fable`. Claude Code has no switch that caps it,
-  so the rule is written here and every agent follows it:
-  - **Ask the advisor only on evidence you are stuck**: the same test or gate red twice after
-    a fix you believed in; the same P0 or P1 back from a reviewer twice; or two approaches
-    tried and both failed for a reason you cannot explain. Never "before starting", never to
-    double-check routine work.
-  - **At most two consultations per task.** Say in your hand-back that you asked and what it
-    changed; the lead records it in the phase's `LOG.md`.
-  - **If the advisor is declined or fails** (no credit left, unavailable), carry on without
-    it and tell the lead: the lead climbs the model instead — the existing rule below. Nothing
-    waits on the advisor.
-  - The owner consents once to `fable` usage credits (`/model fable`); without that consent
-    the advisor does not run, and the work goes on without it.
+- **A stuck agent says so; it does not grind.** Stuck means evidence: the same test or gate
+  red twice after a fix it believed in, the same P0 or P1 back from a reviewer twice, or
+  two approaches failed for a reason it cannot explain. It reports that to the lead with
+  the failing output, and the lead climbs — effort first, then the model — on the same
+  branch. (From 2026-09-25 to 2026-12-21 this rule sent the agent to Claude Code's advisor
+  tool on `fable`, at most twice a task. The tool is deprecated and switched off from
+  January 2027, so nothing here depends on it any more.)
 - **Two floors never move**: `invariant-reviewer` and `migration-reviewer` are `opus` at
   `high`, and so is whoever implements authentication, allergy validation or the validation
   of model output (`quality-max` in `AGENTS.md`). A one-line change there is not a small
