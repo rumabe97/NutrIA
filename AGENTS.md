@@ -617,7 +617,7 @@ Product-domain homonyms recorded for this workspace:
 - **Co-located reference docs are allowed**: a reference doc that documents a specific code/data location (a package-scoped playbook like `apps/web/SEO.md`, fixture provenance next to the fixtures) may live beside that location instead of in `docs/reference/`, provided it follows the reference rules (purpose header, confirmed/hypothesis labels) and is linked from `docs/reference/` or the nearest `AGENTS.md`. Locality beats centralization when the doc rots the moment the adjacent code moves.
 - **Plans live in the repo**: the workspace's master plan is `docs/ROADMAP.md` + project folders (committed) or `docs/local/` (private) — never only in a file outside the repo tree, where agents can't discover it and the leak gate can't see it.
 - The docs app renders `docs/**` at `/workspace` **in dev only** (see `apps/docs`), with a sidebar grouping projects; production builds exclude it. Author docs as plain markdown — the app is a read-only viewer; the `docs/` tree is fully functional without it (if `apps/docs` was pruned from this workspace, skip the viewer). Phase checkboxes in plans render there as visual progress.
-- `CLAUDE.md` files are navigation hubs only: link to the adjacent `AGENTS.md`, never add implementation details.
+- `CLAUDE.md` files are navigation hubs only: the first line imports the adjacent `AGENTS.md` (`@AGENTS.md` — without the import Claude Code does not load it at session start), then links; never add implementation details.
 
 ### Projects — PRD → plan → execute
 
