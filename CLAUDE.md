@@ -1,3 +1,5 @@
+@AGENTS.md
+
 Strictly follow the rules in [`./AGENTS.md`](./AGENTS.md).
 
 The closest `AGENTS.md` to the file being edited always wins. Sub-docs:
@@ -19,6 +21,10 @@ Workspace documentation (product definition, architecture, projects, decisions) 
 **CRITICAL:** This file is ONLY a navigation hub. **NEVER add information here.**
 
 ### DO:
+
+- Keep `@AGENTS.md` as the first line: it is the import that makes Claude Code load
+  `AGENTS.md` at session start. With a `CLAUDE.md` present it reads `CLAUDE.md` files only,
+  and a markdown link is not an import.
 
 - Add links to detailed AGENTS.md docs
 - Update this file to point to new AGENTS.md sections
