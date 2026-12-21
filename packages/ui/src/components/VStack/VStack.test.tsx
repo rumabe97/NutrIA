@@ -27,13 +27,13 @@ describe('VStack', () => {
   });
 
   describe('layout props (inline-style tokens)', () => {
-    it.each(['01', '04', '08', '12'] as const)('gap="%s" maps to var(--space-%s) on the inline style', gap => {
+    it.each(['01', '04', '08', '12'] as const)('gap="%s" maps to var(--space-N) on the inline style', gap => {
       render(
         <VStack data-testid="stack" gap={gap}>
           child
         </VStack>
       );
-      expect(screen.getByTestId('stack')).toHaveStyle({ gap: `var(--space-${gap})` });
+      expect(screen.getByTestId('stack').style.getPropertyValue('gap')).toBe(`var(--space-${gap})`);
     });
 
     it('align maps to align-items', () => {
@@ -82,7 +82,8 @@ describe('VStack', () => {
         </VStack>
       );
       const stack = screen.getByTestId('stack');
-      expect(stack).toHaveStyle({ gap: 'var(--space-04)', marginTop: '10px' });
+      expect(stack.style.getPropertyValue('gap')).toBe('var(--space-04)');
+      expect(stack).toHaveStyle({ marginTop: '10px' });
     });
   });
 });
