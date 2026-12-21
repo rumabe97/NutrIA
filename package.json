@@ -19,7 +19,7 @@
     "test:coverage": "turbo run test:coverage",
     "test:watch": "turbo run test:watch",
     "ts:check": "turbo run ts:check",
-    "up:latest": "pnpm up --latest --recursive && pnpm add -D eslint@9.39.2 --filter=eslint-configuration"
+    "up:latest": "pnpm up --latest --recursive '!postgres' '!typescript' && pnpm add -D eslint@9.39.2 --filter=eslint-configuration"
   },
   "devDependencies": {
     "embedded-postgres": "18.4.0-beta.17",
