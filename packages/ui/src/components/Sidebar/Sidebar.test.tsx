@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -106,10 +106,24 @@ describe('Sidebar', () => {
       expect(inside).toHaveFocus();
     }
 
+    // The drawer unmounts, and gives focus back, when its exit animation ends. Since jsdom 31 the
+    // stylesheet's `animation-name` reaches `getComputedStyle`, so Radix waits for an `animationend`
+    // that jsdom, which runs no animations, never sends. A browser sends it; so does the test.
+    function endExitAnimation() {
+      const dialog = screen.getByRole('dialog', { hidden: true });
+      // jsdom has no AnimationEvent, so the event's `animationName` is set by hand.
+      const event = new Event('animationend', { bubbles: true });
+      Object.defineProperty(event, 'animationName', { value: getComputedStyle(dialog).animationName });
+      act(() => {
+        dialog.dispatchEvent(event);
+      });
+    }
+
     it('returns focus to the trigger by default', async () => {
       renderFocusable();
       await openAndFocusInside();
       await userEvent.keyboard('{Escape}');
+      endExitAnimation();
       await waitFor(() => expect(screen.getByRole('button', { name: 'Menú' })).toHaveFocus(), { timeout: 2000 });
     });
 
@@ -118,6 +132,7 @@ describe('Sidebar', () => {
       renderFocusable(onCloseAutoFocus);
       await openAndFocusInside();
       await userEvent.keyboard('{Escape}');
+      endExitAnimation();
       await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledWith(expect.any(Event)), { timeout: 2000 });
       await waitFor(() => expect(screen.getByRole('button', { name: 'Menú' })).toHaveFocus(), { timeout: 2000 });
     });
@@ -127,6 +142,7 @@ describe('Sidebar', () => {
       renderFocusable(onCloseAutoFocus);
       await openAndFocusInside();
       await userEvent.keyboard('{Escape}');
+      endExitAnimation();
       await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalled(), { timeout: 2000 });
       expect(screen.getByRole('button', { name: 'Menú' })).not.toHaveFocus();
     });

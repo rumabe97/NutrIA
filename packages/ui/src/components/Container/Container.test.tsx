@@ -46,7 +46,7 @@ describe('Container', () => {
           child
         </Container>
       );
-      expect(screen.getByTestId('container')).toHaveStyle({ paddingInline: 'var(--space-04)' });
+      expect(screen.getByTestId('container').style.getPropertyValue('padding-inline')).toBe('var(--space-04)');
     });
 
     it('omits paddingInline when px is not passed', () => {

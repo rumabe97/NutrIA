@@ -55,7 +55,7 @@ describe('HStack', () => {
           child
         </HStack>
       );
-      expect(screen.getByTestId('stack')).toHaveStyle({ gap: 'var(--space-03)' });
+      expect(screen.getByTestId('stack').style.getPropertyValue('gap')).toBe('var(--space-03)');
     });
 
     it('align and justify map to alignItems / justifyContent', () => {

@@ -57,7 +57,7 @@ describe('Grid', () => {
           child
         </Grid>
       );
-      expect(screen.getByTestId('grid')).toHaveStyle({ gap: 'var(--space-04)' });
+      expect(screen.getByTestId('grid').style.getPropertyValue('gap')).toBe('var(--space-04)');
     });
 
     it('inline={true} sets display: inline-grid', () => {

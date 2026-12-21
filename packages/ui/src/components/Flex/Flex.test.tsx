@@ -40,7 +40,7 @@ describe('Flex', () => {
           x
         </Flex>
       );
-      expect(screen.getByTestId('f')).toHaveStyle({ gap: 'var(--space-04)' });
+      expect(screen.getByTestId('f').style.getPropertyValue('gap')).toBe('var(--space-04)');
     });
 
     it('inline={true} sets display: inline-flex', () => {

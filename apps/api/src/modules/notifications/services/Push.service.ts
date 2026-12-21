@@ -1,5 +1,8 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import webpush from 'web-push';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+// web-push 4 is ESM with named exports only and ships no types; `@types/web-push` 3.6.4 still
+// describes `sendNotification`, `RequestOptions` and `SendResult` exactly as v4 exports them
+// (checked against `src/web-push-lib.js`), so it stays until upstream publishes its own.
+import { sendNotification } from 'web-push';
 
 import { NotificationController } from 'core/controllers/Notification';
 
@@ -7,6 +10,7 @@ import { ENV } from '../../../config/index.js';
 
 import type { Env } from '../../../config/index.js';
 import type { PushTarget } from 'core/controllers/Notification';
+import type { RequestOptions, SendResult } from 'web-push';
 
 /**
  * A day. A reminder no phone could take for a whole day is not worth delivering
@@ -16,6 +20,16 @@ const TIME_TO_LIVE_SECONDS = 24 * 60 * 60;
 
 /** What a phone shows, and where tapping it goes. Nothing about anyone's health (`0054`). */
 export type PushMessage = { readonly body: string; readonly title: string; readonly url: string };
+
+/** The one call this service makes on the library; a spec swaps it for a double through `PUSH_SENDER`. */
+export type PushSender = (
+  subscription: { endpoint: string; keys: { auth: string; p256dh: string } },
+  payload: string,
+  options: RequestOptions
+) => Promise<SendResult>;
+
+/** Optional provider for the sender; absent, the service uses web-push's own. */
+export const PUSH_SENDER = Symbol('PUSH_SENDER');
 
 type Vapid = { readonly privateKey: string; readonly publicKey: string; readonly subject: string };
 
@@ -30,7 +44,14 @@ type Vapid = { readonly privateKey: string; readonly publicKey: string; readonly
 export class PushService {
   private readonly logger = new Logger(PushService.name);
 
-  constructor(@Inject(ENV) private readonly env: Env) {}
+  private readonly sender: PushSender;
+
+  constructor(
+    @Inject(ENV) private readonly env: Env,
+    @Optional() @Inject(PUSH_SENDER) sender?: PushSender
+  ) {
+    this.sender = sender ?? sendNotification;
+  }
 
   get configured(): boolean {
     return this.vapid !== null;
@@ -60,7 +81,7 @@ export class PushService {
 
     for (const target of targets) {
       try {
-        await webpush.sendNotification({ endpoint: target.endpoint, keys: { auth: target.auth, p256dh: target.p256dh } }, payload, {
+        await this.sender({ endpoint: target.endpoint, keys: { auth: target.auth, p256dh: target.p256dh } }, payload, {
           TTL: TIME_TO_LIVE_SECONDS,
           vapidDetails: vapid
         });
