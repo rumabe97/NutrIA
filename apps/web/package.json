@@ -22,7 +22,7 @@
     "@better-auth/passkey": "^1.7.30",
     "better-auth": "^1.7.30",
     "core": "workspace:*",
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ui": "workspace:*",
@@ -30,12 +30,12 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-istanbul": "^5.1.2",
     "eslint": "^9.39.2",
     "eslint-configuration": "workspace:*",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "typescript-configuration": "workspace:*",
     "vitest": "^5.1.2"
   }
