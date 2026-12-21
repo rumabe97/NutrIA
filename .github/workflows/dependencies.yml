@@ -1,0 +1,89 @@
+# Dependencies, asked about every day rather than only when somebody changes one.
+#
+# The gate audits on every push — but an advisory is published on its own schedule, against
+# code nobody touched this week. So once a day this asks two questions and, when either
+# answer is wrong, opens ONE issue (kept open and added to; closed by the first clean run):
+#
+#   - is there a known vulnerability, of any severity, in what is installed?
+#   - is anything behind its latest stable version by more than Dependabot's weekly run
+#     explains — a major waiting to be read, an ecosystem Dependabot is not watching?
+#
+# It changes nothing: updating is Dependabot's pull request or `pnpm up:latest`, through
+# the same gate as everything else. The advisories that cannot be closed inside their major
+# are listed by id, with the reason, in pnpm-workspace.yaml (`auditConfig`): the audit prints
+# them as ignored and does not fail on them, so this speaks only for a new one.
+name: Dependencies
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: pnpm
+          node-version-file: package.json
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Known vulnerabilities
+        id: audit
+        run: |
+          if pnpm audit --audit-level low >audit.log 2>&1; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          cat audit.log
+
+      # `pnpm outdated` exits 1 when anything is behind; that is information, not failure.
+      - name: Behind the latest stable version
+        run: pnpm outdated --recursive >outdated.log 2>&1 || true; cat outdated.log
+
+      - name: Tell the owner, once
+        if: steps.audit.outputs.ok == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create vulnerable-dependency --color B60205 --description "A dependency has a known vulnerability" 2>/dev/null || true
+          {
+            echo "A dependency in use has a known vulnerability."
+            echo
+            echo "- Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            tail -c 6000 audit.log
+            echo '```'
+            echo
+            echo "Fix: merge Dependabot's security update if it is open, or add a scoped override in pnpm-workspace.yaml on a branch and take it through the gate. What is also behind:"
+            echo
+            echo '```'
+            tail -c 3000 outdated.log
+            echo '```'
+          } > body.md
+          open=$(gh issue list --label vulnerable-dependency --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file body.md
+          else
+            gh issue create --title "A dependency has a known vulnerability" --label vulnerable-dependency --body-file body.md
+          fi
+          exit 1
+
+      - name: Close the issue when the audit is clean again
+        if: steps.audit.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --label vulnerable-dependency --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$open" ]; then
+            gh issue close "$open" --comment "The audit is clean again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
