@@ -47,8 +47,23 @@ allowBuilds:
 #   source-map-js              — event-loop denial of service through indexed section offsets
 #   zod                        — memory exhausted validating oversized constrained collections;
 #                                the copy is `@vercel/oidc`'s, under `@vercel/blob`, not ours
-#   vite@>=8.3.0 <8.3.3        — its bundled `launch-editor` opens a file from the dev server;
-#                                the three advisories are Windows-only and dev-server-only
+#   vite@>=8.3.0 <8.3.7        — its bundled `launch-editor` opens a file from the dev server
+#                                (Windows-only, dev-server-only), and since 8.3.7 a dev server
+#                                exposed to the network no longer runs code for a remote caller
+#                                (GHSA-p4f5-76q4-ffq7, critical). The copy is vitest's, under
+#                                better-auth's own tooling: nothing here starts it on a network
+#   cross-spawn                — command and argument injection when spawning on Windows (three
+#                                advisories, one critical). The copy is `execa`'s, under
+#                                `@vercel/blob` → `@vercel/oidc` → `@vercel/cli-exec`; production
+#                                runs on Linux, so this closes the finding rather than a hole
+#   semver                     — a regular expression that backtracks on a crafted range
+#                                (GHSA-rfgr-cjwv-66j6); `ts-jest`'s 7.x and `@babel/core`'s 6.x
+#   minimatch@11               — a prototype key that defeats the pattern cache's weighting
+#                                (GHSA-3924-r96c-gp9w, low); `@sentry/bundler-plugins`' copy
+#   glob@13                    — 13.0.7 honours an `AbortSignal` (GHSA-3g3m-2fjr-6pw4): the patch
+#                                the paragraph below waited for now exists INSIDE the major, so
+#                                jest's and Sentry's `^13` copies take it. `glob@10.5.0`
+#                                (`test-exclude`) has no such release and stays as described
 #   esbuild@<=0.24.2           — drizzle-kit's loader pins 0.18; the advisory is about esbuild's
 #                                dev server, which drizzle-kit never starts. Checked:
 #                                `pnpm --filter database generate` still runs on 0.25.
@@ -92,6 +107,16 @@ allowBuilds:
 # counts open on `main`. Revisit if a `4.3.2` is ever published. **Dismissed on GitHub by the
 # owner, 2026-11-05, as `tolerable_risk`** (alert 77).
 #
+# Added 2026-12-21, the same reasoning and the same two packages. `glob` gained two advisories
+# about `ignore` patterns (GHSA-c6wh-w8c3-cv3g, GHSA-qxr8-q827-836c: an absolute pattern bypassed,
+# and no brace-expansion limit), fixed only in 14.0.6; `minimatch` gained one about `escape()`
+# (GHSA-c859-jr93-m5j4), fixed only in 11.0.8. The copies they name are the `^13`, `^10.4.1`,
+# `^9.0.4`, `^10.2.2` and exactly-pinned `10.2.6` ones above, so closing them means crossing a
+# major for jest, `test-exclude`, `typescript-eslint` and `@nestjs/cli`. Every pattern and every
+# `ignore` list those tools are given is this repository's own configuration. **Not dismissed on
+# GitHub**: `pnpm audit` still prints five moderate findings for these two packages, as ignored
+# by id (`auditConfig` below), until their parents move.
+#
 # **All three were dismissed on 2026-11-05 and GitHub now counts zero open advisories on `main`.**
 # That number is therefore no longer evidence of anything: a dismissal is permanent, it survives
 # the day a patch is published, and nothing will raise these three again. **This block is the only
@@ -112,11 +137,28 @@ overrides:
   'smol-toml@<1.7.1': '^1.7.1'
   'source-map-js@<1.2.2': '^1.2.2'
   'vite@>=8.0.0 <8.0.16': '^8.0.16'
-  'vite@>=8.3.0 <8.3.3': '^8.3.3'
+  'vite@>=8.3.0 <8.3.7': '^8.3.7'
   '@babel/core@<7.29.6': '^7.29.6'
   'esbuild@>=0.27.3 <0.28.1': '^0.28.1'
   'esbuild@<=0.24.2': '^0.25.0'
   'zod@>=4.0.0 <4.6.6': '^4.6.6'
+  'cross-spawn@>=7.0.0 <7.1.1': '^7.1.1'
+  'semver@>=6.0.0 <6.3.2': '^6.3.2'
+  'semver@>=7.0.0 <7.8.6': '^7.8.6'
+  'minimatch@>=11.0.0 <11.0.10': '^11.0.10'
+  'glob@>=13.0.0 <13.0.7': '^13.0.7'
+
+# The advisories the block above explains and cannot close — and only those. `pnpm audit` still
+# prints them ("5 ignored") and exits 0, so the daily audit and the gate speak up for a NEW
+# finding instead of repeating these five for ever. An id is added here only together with its
+# paragraph above, and removed with the override that finally closes it.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-3g3m-2fjr-6pw4 # glob: AbortSignal not honoured — the `^10.4.1` copy (test-exclude)
+    - GHSA-c6wh-w8c3-cv3g # glob: absolute `ignore` pattern bypassed — fixed only in 14.0.6
+    - GHSA-qxr8-q827-836c # glob: `ignore` patterns without a brace-expansion limit — 14.0.6
+    - GHSA-c859-jr93-m5j4 # minimatch: `escape()` output matches loosely — fixed only in 11.0.8
+    - GHSA-g3hv-75wg-m249 # minimatch: `globParts` amplification — fixed only in 11.0.1
 
 minimumReleaseAgeExclude:
   - '@better-auth/core@1.7.3'
