@@ -125,8 +125,8 @@ importers:
         specifier: ^0.2.3
         version: 0.2.3
       nodemailer:
-        specifier: ^10.6.7
-        version: 10.6.7
+        specifier: ^11.1.0
+        version: 11.1.0
       ollama-ai-provider-v2:
         specifier: ^4.1.0
         version: 4.1.0(ai@7.1.14(zod@4.6.7))(zod@4.6.7)
@@ -6423,8 +6423,8 @@ packages:
     resolution: {integrity: sha512-x0InOIyzgdk+eyaWaRJFH5snEtiImgBgblZ2CyPrLmqqcuMQkEvcDPHbzqbD8eDsSeJbVOjn+crzyzHaM4D+/A==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.7:
-    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
     engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
@@ -13972,7 +13972,7 @@ snapshots:
 
   node-releases@2.0.56: {}
 
-  nodemailer@10.6.7: {}
+  nodemailer@11.1.0: {}
 
   normalize-path@3.0.0: {}
 
